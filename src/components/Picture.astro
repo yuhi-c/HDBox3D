@@ -1,0 +1,21 @@
+---
+import { Picture as AstroPicture } from "astro:assets";
+
+interface Props {
+  src: ImageMetadata;
+  alt: string;
+  priority?: boolean;
+}
+
+const { src, alt, priority = false } = Astro.props;
+---
+
+<AstroPicture
+  class="mx-auto w-min max-w-full rounded-lg"
+  src={src}
+  alt={alt}
+  layout="constrained"
+  formats={["avif"]}
+  priority={priority}
+  fit="contain"
+/>

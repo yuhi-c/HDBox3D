@@ -1,0 +1,85 @@
+---
+title: "HDBox3D: Box-Guided High-Resolution Processing for Efficient Interactive 3D Segmentation"
+description: Project page for HDBox3D
+theme: light
+favicon: favicon.svg
+thumbnail: thumbnail.png
+---
+
+import Header from "./components/Header.astro";
+import Figure from "./components/Figure.astro";
+import Picture from "./components/Picture.astro";
+import { ExampleViewer } from "./components/examples/ExampleViewer";
+import { ResultsCarousel } from "./components/results/ResultsCarousel";
+
+import overview from "./assets/overview.png";
+
+export const VE = <math><msub><mi>𝐕</mi><mi>E</mi></msub></math>;
+export const VEf = <math><msubsup><mi>𝐕</mi><mi>E</mi><mi mathvariant="normal">f</mi></msubsup></math>;
+export const rD = <math><msub><mi>r</mi><mi mathvariant="normal">D</mi></msub></math>;
+export const rH = <math><msub><mi>r</mi><mi mathvariant="normal">H</mi></msub></math>;
+
+<Header
+  title={[
+    "HDBox3D: Box-Guided High-Resolution Processing",
+    "for Efficient Interactive 3D Segmentation",
+  ]}
+  authors={[
+    {
+      name: "Yuhi Chiba",
+      url: "https://yuhichiba.vercel.app/",
+      institution: "Waseda University",
+    },
+    {
+      name: "Hiroshi Ishikawa",
+      url: "https://hfs.w.waseda.jp/indexE.html",
+      institution: "Waseda University",
+    },
+  ]}
+  links={[
+    { name: "Paper", url: "https://arxiv.org/abs/2611.35925", icon: "fa-solid:file-pdf" },
+    { name: "Code", url: "https://github.com/yuhi-c/HDBox3D", icon: "mdi:github" },
+  ]}
+/>
+
+## TL;DR
+
+<div className="text-justify hyphens-auto">
+
+Existing interactive 3D point cloud segmentation methods involve redundant computation, as they repeatedly process the entire scene after each click. To address this inefficiency, we propose **FastBox3D**, which restricts computation to a localized region around the target object. Building on FastBox3D, we introduce **HDBox3D**, which improves segmentation accuracy through localized high-resolution feature extraction and caching. Additionally, we propose Voxel Size Alignment (**VSA**) to improve cross-domain robustness by adapting the voxel size to differences in point cloud density.
+
+</div>
+
+## Method
+
+<Figure>
+  <Picture slot="figure" src={overview} alt="Pipeline of HDBox3D. Top: the first click runs coarse inference on the voxelized scene and builds boxes around the object, which initialize a cache of fine features. Bottom: every following click rebuilds the boxes, updates the cache only if the decoder region leaves it, and runs fine inference to produce the output mask." />
+  <Fragment slot="caption">Overview of HDBox3D. In the Fine Feature Cache Initialization stage, the scene is coarsely voxelized and encoded by a sparse U-Net to obtain voxel embeddings {VE}, followed by an initial coarse prediction using the Click-Scene Attention Module. From this prediction, the minimal box (yellow) is expanded by {rD} and {rH} ({rH}&nbsp;&gt;&nbsp;{rD}) to form the decoder region (blue) and fine encoding region (green), respectively. The fine encoding region is re-voxelized and encoded to obtain cached fine embeddings {VEf}. In the Interactive Fine Inference stage, the first fine mask is predicted using the cached embeddings within the decoder region. From the second interaction onward, the decoder region is updated using the previous mask and the new click. The cache is reused while the decoder region remains within the cached fine encoding region; otherwise, the fine encoding region and cache are updated.</Fragment>
+</Figure>
+
+## Qualitative Visualization
+
+<ExampleViewer client:visible={{ rootMargin: "400px" }} />
+
+## Segmentation Accuracy
+
+Mean IoU after each click on single-object interactive segmentation. All models are trained only on ScanNet.
+
+<ResultsCarousel metric="accuracy" client:load />
+
+## Computational Cost
+
+GFLOPs of the first click (1), the average GFLOPs per click over clicks 2 to 10 (2–10), and the total over all 10 clicks (Total). Choose one below the chart.
+
+<ResultsCarousel metric="cost" client:visible />
+
+## BibTeX
+
+```text
+@article{chiba2026hdbox3d,
+  author  = {Chiba, Yuhi and Ishikawa, Hiroshi},
+  title   = {HDBox3D: Box-Guided High-Resolution Processing for Efficient Interactive 3D Segmentation},
+  journal = {arXiv preprint arXiv:2611.35925},
+  year    = {2026},
+}
+```
