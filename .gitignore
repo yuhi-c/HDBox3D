@@ -1,0 +1,33 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+*.egg-info/
+
+# Environments
+.env
+.venv
+env/
+venv/
+
+# PyTorch / Machine Learning
+*.pth
+*.pt
+*.ckpt
+*.onnx
+
+# Project specific (Logs, Results, Data)
+*.log
+results/
+checkpoints/
+data/
+datasets/
+output/
+
+# VS Code / IDEs
+.vscode/
+.idea/
+
+# OS generated files
+.DS_Store

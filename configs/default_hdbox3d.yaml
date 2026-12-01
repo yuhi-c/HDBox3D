@@ -1,0 +1,30 @@
+general:
+  epochs: 200
+  val_interval: 5
+  log_interval: 5
+  fp16: true
+  seed: 42
+  pretrained_model: checkpoints/fastbox3d/best_point_iou_1.pth
+
+data:
+  data_root: "{Path to ScanNet dataset}"
+  num_query: 4
+  voxel_size: 0.05
+  max_scene_size: 40
+
+model:
+  embedding_dim: 256
+  mlp_dim: 1024
+  fine_voxel_size: 0.025
+  num_clicks: 10
+  transformer_expansion: 1.7
+  encoder_expansion: 2.9
+
+optimizer:
+  type: AdamW
+  lr: 0.00001
+  weight_decay: 0.05
+
+lr_scheduler:
+  type: PolyLR
+  power: 0.9
