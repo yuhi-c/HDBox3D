@@ -5,12 +5,25 @@ import {
   type KeyboardEvent,
   type PointerEvent,
 } from "react";
+import { ComparisonRenderer } from "@/lib/ComparisonRenderer";
+import {
+  loadPointCloud,
+  type ExampleClicks,
+  type PointCloudMetadata,
+} from "@/lib/loadPointCloud";
+
+export interface ComparisonExample extends PointCloudMetadata {
+  cameraPosition: number[];
+  clicks: { hdbox3d: ExampleClicks; easy3d: ExampleClicks };
+}
 
 interface Props {
-  images: { hdbox3d: string; easy3d: string; groundTruth: string };
-  hdbox3dLabel: string;
-  alt: string;
+  example: ComparisonExample;
+  url: string;
+  click: number;
   aspectRatio: number;
+  hdbox3dLabel: string;
+  pointScale: number;
 }
 
 const clamp = (value: number) => Math.min(100, Math.max(0, value));
@@ -26,29 +39,29 @@ function Label({ text, className }: { text: string; className: string }) {
   );
 }
 
-function View({ src, clipPath }: { src: string; clipPath: string }) {
-  return (
-    <img
-      src={src}
-      alt=""
-      draggable={false}
-      className="absolute inset-0 size-full object-cover"
-      style={{ clipPath }}
-    />
-  );
-}
-
-export function ImageComparison({
-  images,
-  hdbox3dLabel,
-  alt,
+export function PointCloudComparison({
+  example,
+  url,
+  click,
   aspectRatio,
+  hdbox3dLabel,
+  pointScale,
 }: Props) {
   const [x, setX] = useState(50);
   const [y, setY] = useState(72);
+  const [status, setStatus] = useState<"loading" | "ready" | "failed">(
+    "loading",
+  );
+  const [unsupported, setUnsupported] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
+  const canvasRef = useRef<HTMLCanvasElement>(null);
   const handleRef = useRef<HTMLButtonElement>(null);
+  const rendererRef = useRef<ComparisonRenderer | null>(null);
   const stopDragRef = useRef<(() => void) | null>(null);
+  const clickRef = useRef(click);
+  clickRef.current = click;
+  const pointScaleRef = useRef(pointScale);
+  pointScaleRef.current = pointScale;
 
   const moveBars = (clientX: number, clientY: number) => {
     const box = containerRef.current!.getBoundingClientRect();
@@ -57,9 +70,44 @@ export function ImageComparison({
   };
 
   useEffect(() => {
+    const container = containerRef.current!;
+    let renderer: ComparisonRenderer;
+    try {
+      renderer = new ComparisonRenderer(canvasRef.current!);
+    } catch {
+      setUnsupported(true);
+      return;
+    }
+    rendererRef.current = renderer;
+
+    const observer = new ResizeObserver(([entry]) => {
+      renderer.setSize(entry.contentRect.width, entry.contentRect.height);
+    });
+    observer.observe(container);
+
+    // zoom only with ctrl/cmd so plain wheel scrolls the page
+    const onWheel = (event: WheelEvent) => {
+      if (!event.ctrlKey && !event.metaKey) event.stopPropagation();
+    };
+    container.addEventListener("wheel", onWheel, {
+      capture: true,
+      passive: true,
+    });
+
+    return () => {
+      container.removeEventListener("wheel", onWheel, { capture: true });
+      observer.disconnect();
+      renderer.dispose();
+      rendererRef.current = null;
+    };
+  }, []);
+
+  useEffect(() => {
+    // non-passive so mobile browsers do not scroll and cancel the drag
     const handle = handleRef.current!;
     const onTouch = (event: TouchEvent) => {
       event.preventDefault();
+      event.stopPropagation();
       const touch = event.touches[0];
       if (touch) moveBars(touch.clientX, touch.clientY);
     };
@@ -71,6 +119,42 @@ export function ImageComparison({
       stopDragRef.current?.();
     };
   }, []);
+
+  useEffect(() => {
+    let stale = false;
+    setStatus("loading");
+    loadPointCloud(url, example)
+      .then((cloud) => {
+        if (stale) return;
+        rendererRef.current?.setCloud(
+          cloud,
+          example.cameraPosition,
+          example.radiusScale,
+          example.clicks,
+        );
+        rendererRef.current?.setClick(clickRef.current);
+        rendererRef.current?.setPointScale(pointScaleRef.current);
+        setStatus("ready");
+      })
+      .catch(() => {
+        if (!stale) setStatus("failed");
+      });
+    return () => {
+      stale = true;
+    };
+  }, [example, url]);
+
+  useEffect(() => {
+    rendererRef.current?.setClick(click);
+  }, [click]);
+
+  useEffect(() => {
+    rendererRef.current?.setPointScale(pointScale);
+  }, [pointScale]);
+
+  useEffect(() => {
+    rendererRef.current?.setSplit(x / 100, y / 100);
+  }, [x, y]);
 
   const startPointerDrag = (event: PointerEvent<HTMLButtonElement>) => {
     if (event.pointerType === "touch") return;
@@ -103,20 +187,25 @@ export function ImageComparison({
     }
   };
 
+  const message = unsupported
+    ? "This viewer needs WebGL, which is not available in this browser."
+    : status === "failed"
+      ? "Could not load this scene."
+      : status === "loading"
+        ? "Loading point cloud…"
+        : null;
+
   return (
     <div
       ref={containerRef}
       className="relative w-full overflow-hidden rounded-lg bg-zinc-900 select-none"
       style={{ aspectRatio }}
     >
-      <div role="img" aria-label={alt} className="absolute inset-0">
-        <View
-          src={images.hdbox3d}
-          clipPath={`inset(0 ${100 - x}% ${100 - y}% 0)`}
-        />
-        <View src={images.easy3d} clipPath={`inset(0 0 ${100 - y}% ${x}%)`} />
-        <View src={images.groundTruth} clipPath={`inset(${y}% 0 0 0)`} />
-      </div>
+      <canvas
+        ref={canvasRef}
+        aria-label={`3D point cloud of ${example.id} with the predicted masks. Drag to rotate.`}
+        className="absolute inset-0 size-full cursor-grab active:cursor-grabbing"
+      />
 
       <div
         className="pointer-events-none absolute top-0 w-0.5 bg-white/70"
@@ -136,6 +225,12 @@ export function ImageComparison({
           text="Ground truth"
           className="bottom-2 left-1/2 -translate-x-1/2"
         />
+      )}
+
+      {message && (
+        <div className="pointer-events-none absolute inset-0 flex items-center justify-center p-4 text-center text-sm text-zinc-200">
+          {message}
+        </div>
       )}
 
       <button

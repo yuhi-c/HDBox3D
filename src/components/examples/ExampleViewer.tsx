@@ -1,11 +1,14 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import examples from "@/data/examples.json";
-import { ImageComparison } from "./ImageComparison";
+import {
+  PointCloudComparison,
+  type ComparisonExample,
+} from "./PointCloudComparison";
 
-interface Example {
-  id: string;
+interface Example extends ComparisonExample {
   title: string;
   dataset: string;
+  scene: string;
   vsa: boolean;
   iou: { hdbox3d: number[]; easy3d: number[] };
 }
@@ -16,15 +19,6 @@ const ASPECT_RATIO = 1.6;
 
 const exampleUrl = (exampleId: string, file: string) =>
   `${import.meta.env.BASE_URL.replace(/\/$/, "")}/examples/${exampleId}/${file}`;
-
-const viewUrls = (exampleId: string, click: number) => {
-  const suffix = String(click).padStart(2, "0");
-  return {
-    hdbox3d: exampleUrl(exampleId, `hdbox3d_${suffix}.webp`),
-    easy3d: exampleUrl(exampleId, `easy3d_${suffix}.webp`),
-    groundTruth: exampleUrl(exampleId, "gt.webp"),
-  };
-};
 
 const hdbox3dName = (example: Example) =>
   example.vsa ? "HDBox3D + VSA" : "HDBox3D";
@@ -37,14 +31,6 @@ export function ExampleViewer() {
   const [exampleIndex, setExampleIndex] = useState(0);
   const [click, setClick] = useState(3);
   const example: Example = examples[exampleIndex];
-
-  useEffect(() => {
-    for (const c of CLICK_IDS) {
-      for (const url of Object.values(viewUrls(example.id, c))) {
-        new Image().src = url;
-      }
-    }
-  }, [example.id]);
 
   return (
     <div className="not-prose flex flex-col gap-4">
@@ -74,17 +60,19 @@ export function ExampleViewer() {
         ))}
       </div>
 
-      <ImageComparison
-        images={viewUrls(example.id, click)}
+      <PointCloudComparison
+        pointScale={example.pointScale ?? 1}
+        example={example}
+        url={exampleUrl(example.id, "points.bin")}
         hdbox3dLabel={`${hdbox3dName(example)} (ours)`}
-        alt={`${example.title} from ${example.dataset}: the masks of ${hdbox3dName(example)} and Easy3D after ${click} ${click === 1 ? "click" : "clicks"}, and the ground truth.`}
+        click={click}
         aspectRatio={ASPECT_RATIO}
       />
 
       <div className="flex flex-col items-center gap-2">
         <div className="text-center text-sm text-zinc-600">
-          Drag the handle to move the bars between HDBox3D, Easy3D and the
-          ground truth
+          Drag to rotate · Right-drag to pan · Ctrl + scroll to zoom · On touch
+          screens, pinch to zoom
         </div>
         <div
           className="flex flex-wrap justify-center gap-1.5"
