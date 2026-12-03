@@ -1,6 +1,6 @@
 import type { Method } from "@/data/results";
 
-const MARGIN = { top: 28, right: 16, bottom: 36, left: 56 };
+const MARGIN = { top: 22, right: 16, bottom: 36, left: 56 };
 const TRANSITION =
   "transition-all duration-300 ease-out motion-reduce:transition-none";
 

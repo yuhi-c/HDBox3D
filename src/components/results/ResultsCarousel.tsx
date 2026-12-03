@@ -234,17 +234,15 @@ export function ResultsCarousel({ metric }: { metric: Metric }) {
             }`}
           >
             {results.name}
+            {results.note && (
+              <span className="ml-1.5 text-sm opacity-70">
+                ({results.note})
+              </span>
+            )}
           </button>
         ))}
       </div>
-      <div
-        className="mt-2 min-h-5 text-center text-sm text-zinc-600"
-        aria-live="polite"
-      >
-        {dataset.note}
-      </div>
-
-      <div ref={viewportRef} className="mt-1 overflow-hidden">
+      <div ref={viewportRef} className="mt-2 overflow-hidden">
         <div
           className="flex transition-transform duration-400 ease-out motion-reduce:transition-none"
           style={{ transform: `translateX(-${index * 100}%)` }}

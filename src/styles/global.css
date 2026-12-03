@@ -65,3 +65,16 @@ main {
     @apply cursor-pointer;
   }
 }
+
+main h2 {
+  margin-bottom: 0.25em;
+}
+
+main h2 + *,
+main h2 + * > :first-child {
+  margin-top: 0;
+}
+
+main h2 + p {
+  margin-bottom: 1rem;
+}

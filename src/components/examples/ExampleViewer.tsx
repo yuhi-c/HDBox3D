@@ -60,20 +60,38 @@ export function ExampleViewer() {
         ))}
       </div>
 
-      <PointCloudComparison
-        pointScale={example.pointScale ?? 1}
-        example={example}
-        url={exampleUrl(example.id, "points.bin")}
-        hdbox3dLabel={`${hdbox3dName(example)} (ours)`}
-        click={click}
-        aspectRatio={ASPECT_RATIO}
-      />
+      <div className="flex flex-col gap-2">
+        <PointCloudComparison
+          pointScale={example.pointScale ?? 1}
+          example={example}
+          url={exampleUrl(example.id, "points.bin")}
+          hdbox3dLabel={`${hdbox3dName(example)} (ours)`}
+          click={click}
+          aspectRatio={ASPECT_RATIO}
+        />
+        <div className="flex flex-col gap-1">
+          <div className="flex flex-wrap justify-center gap-x-5 gap-y-1 text-sm text-zinc-600">
+            <span className="flex items-center gap-1.5">
+              <span className="size-3 rounded-full bg-[#ff2020]" /> Predicted /
+              true mask
+            </span>
+            <span className="flex items-center gap-1.5">
+              <span className="size-3 rounded-full bg-[#22c55e]" /> Positive
+              click
+            </span>
+            <span className="flex items-center gap-1.5">
+              <span className="size-3 rounded-full bg-[#3884ff]" /> Negative
+              click
+            </span>
+          </div>
+          <div className="text-center text-sm text-zinc-600">
+            Drag to rotate · Right-drag to pan · Ctrl + scroll to zoom · On
+            touch screens, pinch to zoom
+          </div>
+        </div>
+      </div>
 
       <div className="flex flex-col items-center gap-2">
-        <div className="text-center text-sm text-zinc-600">
-          Drag to rotate · Right-drag to pan · Ctrl + scroll to zoom · On touch
-          screens, pinch to zoom
-        </div>
         <div
           className="flex flex-wrap justify-center gap-1.5"
           role="group"
@@ -102,18 +120,6 @@ export function ExampleViewer() {
           </span>
           <span>
             Easy3D IoU <b>{formatIoU(example.iou.easy3d[click - 1])}</b>
-          </span>
-        </div>
-        <div className="flex flex-wrap justify-center gap-x-5 gap-y-1 text-sm text-zinc-600">
-          <span className="flex items-center gap-1.5">
-            <span className="size-3 rounded-full bg-[#ff2020]" /> Predicted /
-            true mask
-          </span>
-          <span className="flex items-center gap-1.5">
-            <span className="size-3 rounded-full bg-[#22c55e]" /> Positive click
-          </span>
-          <span className="flex items-center gap-1.5">
-            <span className="size-3 rounded-full bg-[#3884ff]" /> Negative click
           </span>
         </div>
       </div>

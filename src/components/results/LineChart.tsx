@@ -1,7 +1,7 @@
 import { useState } from "react";
 import type { Method } from "@/data/results";
 
-const MARGIN = { top: 16, right: 96, bottom: 48, left: 56 };
+const MARGIN = { top: 10, right: 96, bottom: 48, left: 56 };
 const END_LABEL_SPACING = 18;
 
 export interface Series {
@@ -11,7 +11,6 @@ export interface Series {
 
 interface Props {
   series: Series[];
-  // Number of clicks of each point.
   xs: number[];
   yDomain: [number, number];
   yStep: number;

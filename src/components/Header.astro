@@ -23,11 +23,12 @@ interface Props {
   title: string | string[];
   authors: Author[];
   conference?: string;
+  conferenceUrl?: string;
   notes?: Note[];
   links?: Link[];
 }
 
-const { title, authors, conference, notes, links } = Astro.props;
+const { title, authors, conference, conferenceUrl, notes, links } = Astro.props;
 
 const hasBackground = Astro.slots.has("background");
 
@@ -99,8 +100,23 @@ const splitHyphenated = (text: string) => text.split(/(\S+-\S+)/);
           </div>
         )
       }
+      {
+        conference && (
+          <div class="font-bold text-[oklch(54%_0.229_27.4)]">
+            {conferenceUrl ? (
+              <a
+                class="font-bold! text-inherit! no-underline! hover:text-red-800!"
+                href={conferenceUrl}
+              >
+                {conference}
+              </a>
+            ) : (
+              conference
+            )}
+          </div>
+        )
+      }
     </div>
-    {conference && <div>{conference}</div>}
     {
       notes && (
         <div class="text-center text-sm">
