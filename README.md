@@ -8,6 +8,7 @@
 <p align="center">
   <a href="https://arxiv.org/abs/2611.35925"><img src="https://img.shields.io/badge/arXiv-2026-b31b1b.svg" alt="arXiv"></a>
   <a href="https://yuhi-c.github.io/HDBox3D"><img src="https://img.shields.io/badge/Project-Page-007ec6.svg" alt="Project Page"></a>
+  <a href="https://huggingface.co/yuhi-c/HDBox3D"><img src="https://img.shields.io/badge/Hugging%20Face-Model-ffd21e.svg" alt="Hugging Face"></a>
 </p>
 
 ## Overview
@@ -46,15 +47,31 @@ conda activate hdbox3d
 
 ## Data
 
+### Dataset
+
 Download the preprocessed ScanNet, S3DIS, and KITTI-360 data from the
 [AGILE3D release](https://drive.google.com/file/d/1cqWgVlwYHRPeWJB-YJdz-mS5njbH4SnG/view),
 or prepare the data using the original AGILE3D pipeline. Set `data_root` in the
 [FastBox3D](configs/default_fastbox3d.yaml) or [HDBox3D](configs/default_hdbox3d.yaml)
 configuration, or pass `DATA_ROOT` to an [evaluation script](scripts/eval).
 
+### Pretrained Weights
+
+Download command:
+
+```bash
+mkdir -p checkpoints
+
+# FastBox3D
+wget -P checkpoints https://huggingface.co/yuhi-c/HDBox3D/resolve/main/fastbox3d_pretrained.pth
+
+# HDBox3D
+wget -P checkpoints https://huggingface.co/yuhi-c/HDBox3D/resolve/main/hdbox3d_pretrained.pth
+```
+
 ## Training and Evaluation
 
-All models were trained on four NVIDIA A100 GPUs. Pretrained weights will be released soon.
+All models were trained on four NVIDIA A100 GPUs.
 
 ### FastBox3D
 
@@ -70,7 +87,7 @@ Evaluation script:
 
 ```bash
 DATA_ROOT=/path/to/ScanNet \
-CHECKPOINT=/path/to/fastbox3d_checkpoint.pth \
+CHECKPOINT=checkpoints/fastbox3d_pretrained.pth \
 bash scripts/eval/eval_fastbox3d.sh
 ```
 
@@ -80,7 +97,8 @@ set `DATA_MODE=crop` and change `DATA_ROOT`.
 ### HDBox3D
 
 HDBox3D is initialized from a trained FastBox3D checkpoint, so train FastBox3D first
-(the checkpoint path is set in [`configs/default_hdbox3d.yaml`](configs/default_hdbox3d.yaml)).
+or use the [pretrained weights](#pretrained-weights)
+(set `pretrained_model: checkpoints/fastbox3d_pretrained.pth` in [`configs/default_hdbox3d.yaml`](configs/default_hdbox3d.yaml)).
 
 Training script:
 
@@ -94,7 +112,7 @@ Evaluation script:
 
 ```bash
 DATA_ROOT=/path/to/ScanNet \
-CHECKPOINT=/path/to/hdbox3d_checkpoint.pth \
+CHECKPOINT=checkpoints/hdbox3d_pretrained.pth \
 bash scripts/eval/eval_hdbox3d.sh
 ```
 
@@ -109,15 +127,16 @@ evaluation script:
 ```bash
 DATA_ROOT=/path/to/KITTI-360 \
 DATA_MODE=crop \
-CHECKPOINT=/path/to/hdbox3d_checkpoint.pth \
+CHECKPOINT=checkpoints/hdbox3d_pretrained.pth \
 bash scripts/eval/eval_hdbox3d.sh --vsa
 ```
 
 ## Acknowledgments
 
-This codebase is built upon [Easy3D](https://github.com/facebookresearch/easy3d) (ICCV 2025).
-We greatly appreciate the authors' great work and their efforts in making their code publicly available.
-If you use this codebase, please also cite:
+This repository is built upon [Easy3D](https://github.com/facebookresearch/easy3d) (ICCV 2025).
+We greatly appreciate the authors' excellent contributions and their efforts in making their code publicly available.
+If you use this repository, please also cite:
+
 ```bibtex
 @article{simonelli2025easy3d,
   author  = {Simonelli, Andrea and M{\"u}ller, Norman and Kontschieder, Peter},
@@ -132,10 +151,10 @@ If you use this codebase, please also cite:
 If you find this work useful, please cite:
 
 ```bibtex
-@article{chiba2026hdbox3d,
-  author  = {Chiba, Yuhi and Ishikawa, Hiroshi},
-  title   = {HDBox3D: Box-Guided High-Resolution Processing for Efficient Interactive 3D Segmentation},
-  journal = {arXiv preprint arXiv:2611.35925},
-  year    = {2026},
+@inproceedings{chiba2027hdbox3d,
+  author    = {Chiba, Yuhi and Ishikawa, Hiroshi},
+  title     = {HDBox3D: Box-Guided High-Resolution Processing for Efficient Interactive 3D Segmentation},
+  booktitle = {International Conference on 3D Vision},
+  year      = {2027},
 }
 ```
